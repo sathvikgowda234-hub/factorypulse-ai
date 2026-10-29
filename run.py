@@ -25,19 +25,19 @@ def check_setup():
         
     dist_index = os.path.join(os.path.abspath(os.path.dirname(__file__)), "dist", "index.html")
     if os.path.exists(dist_index):
-        print("[✓] Pre-built styled React frontend found in /dist.")
+        print("[OK] Pre-built styled React frontend found in /dist.")
     else:
         print("[!] Warning: /dist folder not found. Run 'npm run build' to bundle frontend.")
         
-    print("\n[✓] Unified Server starting on http://0.0.0.0:8000")
+    print("\n[OK] Unified Server starting on http://0.0.0.0:8000")
     print("    - Local machine:   http://localhost:8000")
     print("    - Local Network:   http://0.0.0.0:8000 (replace 0.0.0.0 with your WiFi IP)")
     print("    - REST API Docs:   http://localhost:8000/docs")
     print("    - Live WebSockets: ws://localhost:8000/ws")
     print("\nDemo Accounts:")
-    print("  • Administrator:      admin    / admin123")
-    print("  • Production Manager: manager  / manager123")
-    print("  • Operator:           operator / operator123")
+    print("  - Administrator:      admin    / admin123")
+    print("  - Production Manager: manager  / manager123")
+    print("  - Operator:           operator / operator123")
     print("=" * 70 + "\n")
 
 if __name__ == "__main__":

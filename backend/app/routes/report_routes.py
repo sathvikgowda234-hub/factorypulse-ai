@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 import csv
 import io
 from datetime import datetime
@@ -33,7 +34,7 @@ def export_report_csv(
     output = io.StringIO()
     writer = csv.writer(output)
 
-    now_str = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+    now_str = utc_now().strftime("%Y-%m-%d %H:%M:%S UTC")
     # Metadata headers
     writer.writerow(["# Application", "FactoryPulse AI — Production Reconciliation & Diagnostics Platform"])
     writer.writerow(["# Report Type", report_type.replace("_", " ").title()])
@@ -155,5 +156,5 @@ def export_report_csv(
     return Response(
         content=csv_data,
         media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename=FactoryPulse_{report_type}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv"}
+        headers={"Content-Disposition": f"attachment; filename=FactoryPulse_{report_type}_{utc_now().strftime('%Y%m%d_%H%M%S')}.csv"}
     )

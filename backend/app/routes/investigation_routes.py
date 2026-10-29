@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 import json
 from datetime import datetime
 from typing import Optional, List
@@ -164,7 +165,7 @@ def resolve_investigation(
 
     c.status = "Resolved"
     c.resolution_notes = resolution_notes
-    c.closed_at = datetime.utcnow()
+    c.closed_at = utc_now()
 
     # If linked to reconciliation, mark reconciliation resolved as well
     if c.reconciliation_id:
@@ -273,7 +274,7 @@ def decide_correction_proposal(
     if decision == "Approved":
         p.status = "Approved"
         p.approved_by_id = current_user.id
-        p.executed_at = datetime.utcnow()
+        p.executed_at = utc_now()
 
         # Update order ERP quantity if it was an ERP correction
         case = db.query(VarianceInvestigation).filter(VarianceInvestigation.id == p.case_id).first()

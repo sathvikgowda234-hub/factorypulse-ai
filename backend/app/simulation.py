@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 import math
 import random
 from datetime import datetime, timedelta
@@ -23,7 +24,7 @@ class SimulationEngine:
                 active_scenario="Normal",
                 seed=42,
                 tick_count=0,
-                last_tick_at=datetime.utcnow()
+                last_tick_at=utc_now()
             )
             db.add(state)
             db.commit()
@@ -40,7 +41,7 @@ class SimulationEngine:
         if not state.is_running:
             return {"status": "paused", "tick_count": state.tick_count}
 
-        now = datetime.utcnow()
+        now = utc_now()
         state.tick_count += 1
         state.last_tick_at = now
         speed = state.speed_multiplier or 1.0
@@ -187,7 +188,7 @@ class SimulationEngine:
         state.active_scenario = scenario
         state.target_machine_id = machine_id
         state.target_sensor_id = sensor_id
-        now = datetime.utcnow()
+        now = utc_now()
 
         line = db.query(ProductionLine).filter(ProductionLine.id == line_id).first()
         target_machine = db.query(Machine).filter(

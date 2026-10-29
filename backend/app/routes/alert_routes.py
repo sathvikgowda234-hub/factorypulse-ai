@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
@@ -62,7 +63,7 @@ def acknowledge_alert(
 
     a.is_acknowledged = True
     a.acknowledged_by_id = current_user.id
-    a.acknowledged_at = datetime.utcnow()
+    a.acknowledged_at = utc_now()
 
     db.add(AuditLog(
         user_id=current_user.id,
@@ -86,7 +87,7 @@ def resolve_alert(
 
     a.is_resolved = True
     a.resolved_by_id = current_user.id
-    a.resolved_at = datetime.utcnow()
+    a.resolved_at = utc_now()
 
     db.add(AuditLog(
         user_id=current_user.id,
@@ -115,7 +116,7 @@ def dismiss_alert(
     a.is_resolved = True
     a.dismiss_reason = reason
     a.resolved_by_id = current_user.id
-    a.resolved_at = datetime.utcnow()
+    a.resolved_at = utc_now()
 
     db.add(AuditLog(
         user_id=current_user.id,
@@ -140,7 +141,7 @@ def open_investigation_from_alert(
     if a.related_case_id:
         return {"status": "exists", "case_id": a.related_case_id}
 
-    now = datetime.utcnow()
+    now = utc_now()
     case_count = db.query(VarianceInvestigation).count() + 1
     case_number = f"CASE-ALT-{now.strftime('%Y%m%d')}-{case_count:03d}"
 

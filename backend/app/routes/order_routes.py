@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
@@ -77,7 +78,7 @@ def create_order(
         camera_quantity=0.0,
         status="Scheduled",
         shift=shift,
-        start_time=datetime.utcnow()
+        start_time=utc_now()
     )
     db.add(order)
     db.commit()

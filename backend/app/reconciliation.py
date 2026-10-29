@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 import math
 from datetime import datetime
 from typing import Dict, Any, List, Optional
@@ -252,8 +253,8 @@ class ReconciliationEngine:
                     line_id=line.id,
                     product_id=order.product_id,
                     shift=order.shift,
-                    time_window_start=order.start_time or datetime.utcnow(),
-                    time_window_end=order.end_time or datetime.utcnow(),
+                    time_window_start=order.start_time or utc_now(),
+                    time_window_end=order.end_time or utc_now(),
                     uom="units",
                     sensor_quantity=sensor_qty,
                     erp_quantity=erp_qty,

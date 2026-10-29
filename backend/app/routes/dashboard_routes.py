@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime, timedelta
 from typing import Optional
 from fastapi import APIRouter, Depends, Query
@@ -181,7 +182,7 @@ def get_dashboard_overview(
             "unresolved_worker_reports": unresolved_worker_reports,
             "machines_requiring_inspection": machines_requiring_inspection,
             "estimated_production_loss": round(estimated_loss_units, 0),
-            "last_sync_timestamp": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+            "last_sync_timestamp": utc_now().strftime("%Y-%m-%d %H:%M:%S UTC")
         },
         "timeseries_data": timeseries_data,
         "line_variances": line_variances,

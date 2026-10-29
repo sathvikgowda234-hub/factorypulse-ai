@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 import random
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
@@ -19,7 +20,7 @@ def seed_database(db: Session):
         return
 
     print("Seeding FactoryPulse AI industrial database...")
-    now = datetime.utcnow()
+    now = utc_now()
 
     # 1. Users & Roles
     users = [

@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -71,7 +72,7 @@ def start_material_investigation(record_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Material consumption record not found")
 
     order = db.query(ProductionOrder).filter(ProductionOrder.id == rec.order_id).first()
-    now = datetime.utcnow()
+    now = utc_now()
     case_count = db.query(VarianceInvestigation).count() + 1
     case_number = f"CASE-MAT-{now.strftime('%Y%m%d')}-{case_count:03d}"
 

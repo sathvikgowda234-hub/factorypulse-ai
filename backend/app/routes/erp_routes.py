@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 import csv
 import io
 import json
@@ -196,7 +197,7 @@ async def validate_and_import_csv(
         duplicate_rows=duplicate_rows,
         status=status,
         validation_errors_json=json.dumps(validation_errors[:50]),
-        imported_at=datetime.utcnow()
+        imported_at=utc_now()
     )
     db.add(erp_import)
     db.flush()
@@ -212,7 +213,7 @@ async def validate_and_import_csv(
                 quantity=float(r["quantity"]),
                 uom=r.get("uom", "units").strip(),
                 shift=r.get("shift", "Morning").strip(),
-                created_at=datetime.utcnow()
+                created_at=utc_now()
             )
             db.add(record)
 

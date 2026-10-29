@@ -1,4 +1,9 @@
 import os
+from datetime import datetime, timezone
+
+def utc_now() -> datetime:
+    """Return naive UTC datetime (Python 3.12+ / 3.14 compatible, no deprecation warning)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 class Settings:
     PROJECT_NAME: str = "FactoryPulse AI"

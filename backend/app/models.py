@@ -1,4 +1,5 @@
 import datetime
+from backend.app.config import utc_now
 from sqlalchemy import (
     Column, Integer, String, Float, Boolean, DateTime, ForeignKey, Text, Enum
 )
@@ -16,7 +17,7 @@ class User(Base):
     role = Column(String(30), nullable=False, default="Operator")  # Administrator, ProductionManager, Operator
     department = Column(String(50), default="Manufacturing")
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     worker_reports = relationship("WorkerFaultReport", back_populates="reporter", foreign_keys="WorkerFaultReport.reporter_id")
     assigned_cases = relationship("VarianceInvestigation", back_populates="assigned_to")
@@ -30,7 +31,7 @@ class Factory(Base):
     name = Column(String(100), nullable=False)
     code = Column(String(20), unique=True, nullable=False)
     location = Column(String(100), default="Main Plant")
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     lines = relationship("ProductionLine", back_populates="factory")
 
@@ -47,7 +48,7 @@ class ProductionLine(Base):
     current_product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
     current_order_id = Column(Integer, ForeignKey("production_orders.id"), nullable=True)
     tolerance_pct = Column(Float, default=3.0)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     factory = relationship("Factory", back_populates="lines")
     machines = relationship("Machine", back_populates="line")
@@ -71,7 +72,7 @@ class Machine(Base):
     vibration_threshold_mm_s = Column(Float, default=4.5)
     last_downtime_start = Column(DateTime, nullable=True)
     total_downtime_minutes = Column(Float, default=0.0)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     line = relationship("ProductionLine", back_populates="machines")
     sensors = relationship("Sensor", back_populates="machine")
@@ -87,7 +88,7 @@ class Product(Base):
     uom = Column(String(20), default="units")  # units, kg, liters, bottles, cartons
     standard_cycle_time_sec = Column(Float, default=1.0)
     description = Column(String(255), default="")
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     boms = relationship("BillOfMaterial", back_populates="product")
 
@@ -105,9 +106,9 @@ class ProductionOrder(Base):
     camera_quantity = Column(Float, default=0.0)
     status = Column(String(30), default="InProgress")  # Scheduled, InProgress, Completed, Paused
     shift = Column(String(20), default="Morning")  # Morning, Evening, Night
-    start_time = Column(DateTime, default=datetime.datetime.utcnow)
+    start_time = Column(DateTime, default=utc_now)
     end_time = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     line = relationship("ProductionLine", back_populates="orders", foreign_keys=[line_id])
     product = relationship("Product")
@@ -131,10 +132,10 @@ class Sensor(Base):
     communication_status = Column(String(20), default="Connected")  # Connected, Disconnected, Intermittent
     quality_status = Column(String(20), default="Valid")  # Valid, Suspect, Invalid, Missing, Stale, Unavailable
     last_value = Column(Float, default=0.0)
-    last_seen_at = Column(DateTime, default=datetime.datetime.utcnow)
+    last_seen_at = Column(DateTime, default=utc_now)
     is_fault_injected = Column(Boolean, default=False)
     fault_type = Column(String(50), nullable=True)  # stopped_reporting, stuck_reading, sudden_jump, etc.
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     machine = relationship("Machine", back_populates="sensors")
     line = relationship("ProductionLine", back_populates="sensors")
@@ -146,7 +147,7 @@ class SensorReading(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     sensor_id = Column(Integer, ForeignKey("sensors.id"), nullable=False)
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=utc_now, index=True)
     raw_value = Column(Float, nullable=False)
     validated_value = Column(Float, nullable=True)
     quality_flag = Column(String(20), default="Valid")  # Valid, Suspect, Invalid, Stale, Missing, Unavailable
@@ -163,7 +164,7 @@ class ProductionCountRecord(Base):
     line_id = Column(Integer, ForeignKey("production_lines.id"), nullable=False)
     machine_id = Column(Integer, ForeignKey("machines.id"), nullable=True)
     order_id = Column(Integer, ForeignKey("production_orders.id"), nullable=True)
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=utc_now, index=True)
     sensor_count = Column(Float, default=0.0)
     camera_count = Column(Float, default=0.0)
     erp_count = Column(Float, default=0.0)
@@ -192,7 +193,7 @@ class CameraSession(Base):
     target_count = Column(Integer, default=1000)
     fps = Column(Float, default=30.0)
     tracking_confidence = Column(Float, default=0.96)
-    start_time = Column(DateTime, default=datetime.datetime.utcnow)
+    start_time = Column(DateTime, default=utc_now)
     end_time = Column(DateTime, nullable=True)
 
     events = relationship("CameraDetectionEvent", back_populates="session")
@@ -203,7 +204,7 @@ class CameraDetectionEvent(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     session_id = Column(Integer, ForeignKey("camera_sessions.id"), nullable=False)
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    timestamp = Column(DateTime, default=utc_now)
     object_id = Column(Integer, nullable=False)
     detection_confidence = Column(Float, default=0.95)
     crossing_direction = Column(String(20), default="infeed_to_outfeed")
@@ -225,7 +226,7 @@ class ErpImport(Base):
     duplicate_rows = Column(Integer, default=0)
     status = Column(String(20), default="Success")  # Success, Partial, Failed
     validation_errors_json = Column(Text, default="[]")
-    imported_at = Column(DateTime, default=datetime.datetime.utcnow)
+    imported_at = Column(DateTime, default=utc_now)
 
 
 class ErpProductionRecord(Base):
@@ -236,12 +237,12 @@ class ErpProductionRecord(Base):
     order_number = Column(String(50), nullable=False, index=True)
     line_code = Column(String(20), nullable=False)
     product_code = Column(String(30), nullable=False)
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=utc_now, index=True)
     quantity = Column(Float, nullable=False)
     uom = Column(String(20), default="units")
     shift = Column(String(20), default="Morning")
     is_reconciled = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
 
 class BillOfMaterial(Base):
@@ -255,8 +256,8 @@ class BillOfMaterial(Base):
     standard_quantity = Column(Float, nullable=False)  # per 1 unit of product
     uom = Column(String(20), default="kg")
     scrap_factor_pct = Column(Float, default=2.0)
-    effective_date = Column(DateTime, default=datetime.datetime.utcnow)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    effective_date = Column(DateTime, default=utc_now)
+    created_at = Column(DateTime, default=utc_now)
 
     product = relationship("Product", back_populates="boms")
 
@@ -268,7 +269,7 @@ class MaterialConsumptionRecord(Base):
     order_id = Column(Integer, ForeignKey("production_orders.id"), nullable=False)
     component_code = Column(String(50), nullable=False)
     component_name = Column(String(100), nullable=False)
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    timestamp = Column(DateTime, default=utc_now)
     expected_quantity = Column(Float, nullable=False)
     erp_recorded_quantity = Column(Float, nullable=False)
     sensor_recorded_quantity = Column(Float, nullable=True)
@@ -279,7 +280,7 @@ class MaterialConsumptionRecord(Base):
     recipe_version = Column(String(20), default="v1.0")
     data_quality_status = Column(String(20), default="Valid")  # Valid, Suspect, Discrepancy
     potential_explanation = Column(String(255), default="")
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
 
 class ReconciliationResult(Base):
@@ -308,7 +309,7 @@ class ReconciliationResult(Base):
     data_confidence = Column(String(20), default="High")  # High, Medium, Low, Degraded
     supporting_evidence = Column(Text, default="")
     investigation_status = Column(String(30), default="NotRequired")  # NotRequired, Required, Open, InReview, Resolved
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     order = relationship("ProductionOrder", back_populates="reconciliation_results")
     line = relationship("ProductionLine")
@@ -342,7 +343,7 @@ class VarianceInvestigation(Base):
     recommended_action = Column(Text, default="")
     resolution_notes = Column(Text, default="")
     closed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     reconciliation = relationship("ReconciliationResult", back_populates="investigations")
     assigned_to = relationship("User", back_populates="assigned_cases")
@@ -367,8 +368,8 @@ class WorkerFaultReport(Base):
     status = Column(String(30), default="Submitted")  # Submitted, Acknowledged, UnderInvestigation, Resolved, Rejected
     rejection_reason = Column(Text, nullable=True)
     resolution_notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
+    updated_at = Column(DateTime, default=utc_now)
 
     reporter = relationship("User", back_populates="worker_reports")
     line = relationship("ProductionLine")
@@ -387,7 +388,7 @@ class Alert(Base):
     machine_id = Column(Integer, ForeignKey("machines.id"), nullable=True)
     order_id = Column(Integer, ForeignKey("production_orders.id"), nullable=True)
     sensor_id = Column(Integer, ForeignKey("sensors.id"), nullable=True)
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=utc_now, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     supporting_evidence = Column(Text, default="")
@@ -399,7 +400,7 @@ class Alert(Base):
     resolved_at = Column(DateTime, nullable=True)
     dismiss_reason = Column(Text, nullable=True)
     related_case_id = Column(Integer, ForeignKey("variance_investigations.id"), nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
 
 class MaintenanceWorkOrder(Base):
@@ -422,7 +423,7 @@ class MaintenanceWorkOrder(Base):
     due_date = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
     completion_notes = Column(Text, default="")
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     machine = relationship("Machine", back_populates="work_orders")
 
@@ -444,7 +445,7 @@ class CorrectionProposal(Base):
     status = Column(String(20), default="Pending")  # Pending, Approved, Rejected
     rejection_reason = Column(Text, nullable=True)
     executed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     case = relationship("VarianceInvestigation", back_populates="correction_proposals")
 
@@ -461,7 +462,7 @@ class AuditLog(Base):
     new_value_json = Column(Text, nullable=True)
     reason = Column(Text, nullable=True)
     ip_address = Column(String(50), default="127.0.0.1")
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=utc_now, index=True)
 
     user = relationship("User", back_populates="audit_logs")
 
@@ -477,5 +478,5 @@ class SimulationState(Base):
     target_sensor_id = Column(Integer, nullable=True)
     seed = Column(Integer, default=42)
     tick_count = Column(Integer, default=0)
-    last_tick_at = Column(DateTime, default=datetime.datetime.utcnow)
+    last_tick_at = Column(DateTime, default=utc_now)
 

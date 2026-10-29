@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from sqlalchemy.orm import Session
@@ -104,7 +105,7 @@ class SensorDiagnosticsEngine:
                     recommended_action = "Perform physical tally verification on conveyor outfeed."
 
         # Rule 9: Delayed / stale timestamp
-        age_seconds = (datetime.utcnow() - timestamp).total_seconds()
+        age_seconds = (utc_now() - timestamp).total_seconds()
         if age_seconds > 60.0:
             quality_flag = "Stale"
             quality_reason = f"Telemetry delayed by {round(age_seconds, 1)}s (network latency or buffering)"
@@ -153,7 +154,7 @@ class SensorDiagnosticsEngine:
         if line_id:
             query = query.filter(Sensor.line_id == line_id)
         sensors = query.all()
-        now = datetime.utcnow()
+        now = utc_now()
 
         diagnostics = []
         for s in sensors:

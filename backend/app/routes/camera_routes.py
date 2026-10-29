@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
@@ -61,7 +62,7 @@ def control_camera_session(
         s.status = "active"
     elif action == "reset":
         s.total_count = 0
-        s.start_time = datetime.utcnow()
+        s.start_time = utc_now()
     else:
         raise HTTPException(status_code=400, detail="Invalid action: choose start, pause, resume, reset")
 
@@ -90,7 +91,7 @@ def increment_camera_count(
     s.total_count += detected_count
     event = CameraDetectionEvent(
         session_id=s.id,
-        timestamp=datetime.utcnow(),
+        timestamp=utc_now(),
         object_id=s.total_count,
         detection_confidence=0.97,
         crossing_direction="infeed_to_outfeed"

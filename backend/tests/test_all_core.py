@@ -9,6 +9,8 @@ from datetime import datetime, timedelta
 # Ensure workspace root is in python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
+from backend.app.config import utc_now
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from backend.app.database import Base
@@ -110,7 +112,7 @@ class TestFactoryPulseCore(unittest.TestCase):
         eval_jump = SensorDiagnosticsEngine.evaluate_reading(
             sensor=sensor,
             raw_value=250.0,  # +150 jump
-            timestamp=datetime.utcnow(),
+            timestamp=utc_now(),
             recent_readings=[reading_prev]
         )
         self.assertEqual(eval_jump["quality_flag"], "Suspect")
@@ -120,7 +122,7 @@ class TestFactoryPulseCore(unittest.TestCase):
         eval_neg = SensorDiagnosticsEngine.evaluate_reading(
             sensor=sensor,
             raw_value=-50.0,
-            timestamp=datetime.utcnow(),
+            timestamp=utc_now(),
             recent_readings=[]
         )
         self.assertEqual(eval_neg["quality_flag"], "Invalid")

@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
@@ -105,7 +106,7 @@ def complete_work_order(
         raise HTTPException(status_code=404, detail="Work order not found")
 
     wo.status = "Completed"
-    wo.completed_at = datetime.utcnow()
+    wo.completed_at = utc_now()
     wo.completion_notes = completion_notes
 
     db.add(AuditLog(

@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
@@ -58,7 +59,7 @@ def submit_fault_report(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    now = datetime.utcnow()
+    now = utc_now()
     count = db.query(WorkerFaultReport).count() + 1
     report_code = f"REP-{now.strftime('%Y%m%d')}-{count:03d}"
 
@@ -124,7 +125,7 @@ def acknowledge_report(
         raise HTTPException(status_code=404, detail="Report not found")
 
     r.status = "Acknowledged"
-    r.updated_at = datetime.utcnow()
+    r.updated_at = utc_now()
 
     db.add(AuditLog(
         user_id=current_user.id,
@@ -152,7 +153,7 @@ def reject_report(
 
     r.status = "Rejected"
     r.rejection_reason = rejection_reason
-    r.updated_at = datetime.utcnow()
+    r.updated_at = utc_now()
 
     db.add(AuditLog(
         user_id=current_user.id,
@@ -180,7 +181,7 @@ def resolve_report(
 
     r.status = "Resolved"
     r.resolution_notes = resolution_notes
-    r.updated_at = datetime.utcnow()
+    r.updated_at = utc_now()
 
     db.add(AuditLog(
         user_id=current_user.id,

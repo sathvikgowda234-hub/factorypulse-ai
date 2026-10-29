@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -157,7 +158,7 @@ def start_investigation_from_reconciliation(
     if existing:
         return {"status": "exists", "case_id": existing.id, "case_number": existing.case_number}
 
-    now = datetime.utcnow()
+    now = utc_now()
     case_count = db.query(VarianceInvestigation).count() + 1
     case_number = f"CASE-REC-{now.strftime('%Y%m%d')}-{case_count:03d}"
 

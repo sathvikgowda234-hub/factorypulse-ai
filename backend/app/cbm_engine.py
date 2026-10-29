@@ -1,3 +1,4 @@
+from backend.app.config import utc_now
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from sqlalchemy.orm import Session
@@ -74,7 +75,7 @@ class ConditionBasedMaintenanceEngine:
                 "uom": "°C",
                 "trend": temp_trend,
                 "trend_duration": "Last 15 minutes",
-                "evidence_timestamp": datetime.utcnow().isoformat(),
+                "evidence_timestamp": utc_now().isoformat(),
                 "recommended_action": "Emergency stop inspection of main bearing and check coolant level/filter flow",
                 "reason": f"Measured temperature ({round(current_temp, 1)}°C) exceeds safety limit ({temp_limit}°C). Risk of bearing thermal seizure.",
                 "confidence": "High (Direct thermal sensor telemetry)"
@@ -91,7 +92,7 @@ class ConditionBasedMaintenanceEngine:
                 "uom": "°C",
                 "trend": temp_trend,
                 "trend_duration": "Gradual buildup over 30 minutes",
-                "evidence_timestamp": datetime.utcnow().isoformat(),
+                "evidence_timestamp": utc_now().isoformat(),
                 "recommended_action": "Schedule lubrication top-up and clean exterior heatsink/radiator fins",
                 "reason": "Bearing operating temperature above normal baseline. Early stage lubricant breakdown suspected.",
                 "confidence": "Medium-High"
@@ -109,7 +110,7 @@ class ConditionBasedMaintenanceEngine:
                 "uom": "mm/s RMS",
                 "trend": vib_trend,
                 "trend_duration": "Observed continuously across last 10 samples",
-                "evidence_timestamp": datetime.utcnow().isoformat(),
+                "evidence_timestamp": utc_now().isoformat(),
                 "recommended_action": "Perform vibration spectrum analysis; inspect drive shaft coupling and foundation anchor bolts",
                 "reason": f"Vibration velocity ({round(current_vib, 2)} mm/s) breaches ISO 10816 Zone D (Danger). Risk of catastrophic mechanical fatigue.",
                 "confidence": "High (Piezoelectric accelerometer)"
@@ -126,7 +127,7 @@ class ConditionBasedMaintenanceEngine:
                 "uom": "mm/s RMS",
                 "trend": vib_trend,
                 "trend_duration": "Rising over current shift",
-                "evidence_timestamp": datetime.utcnow().isoformat(),
+                "evidence_timestamp": utc_now().isoformat(),
                 "recommended_action": "Check for loose mounting brackets and check pulley belt tension",
                 "reason": "Vibration elevated into restricted continuous run territory. Mechanical alignment check advised.",
                 "confidence": "High"
@@ -177,7 +178,7 @@ class ConditionBasedMaintenanceEngine:
         creator_id: Optional[int] = None
     ) -> MaintenanceWorkOrder:
         machine = db.query(Machine).filter(Machine.id == machine_id).first()
-        now = datetime.utcnow()
+        now = utc_now()
         count = db.query(MaintenanceWorkOrder).count() + 1
         wo_number = f"WO-CBM-{now.strftime('%Y%m%d')}-{count:04d}"
 
