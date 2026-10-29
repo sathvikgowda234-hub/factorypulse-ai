@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: factorypulse-ai
+    env: docker
+    plan: free
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: PORT
+        value: 8000
+

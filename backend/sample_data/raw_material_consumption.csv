@@ -1,0 +1,5 @@
+order_number,component_code,component_name,timestamp,expected_quantity,erp_recorded_quantity,scrap_quantity,uom
+PO-2026-1001,RAW-PET-01,PET Preform 500ml,2026-10-28 11:00:00,8546.3,8550.0,125.0,units
+PO-2026-1001,RAW-SYR-01,Isotonic Syrup Blend,2026-10-28 11:00:00,386.4,410.0,4.5,liters
+PO-2026-1002,RAW-BOX-01,Corrugated Outer C-Flute Box,2026-10-28 11:30:00,4161.2,4420.0,35.0,cartons
+

@@ -1,0 +1,5 @@
+order_number,line_code,product_code,timestamp,quantity,uom,shift
+PO-2026-1001,LINE-01,PROD-BEV-500,2026-10-28 10:30:00,8410,bottles,Morning
+PO-2026-1002,LINE-02,PROD-SNK-12PK,2026-10-28 11:15:00,4400,cartons,Morning
+PO-2026-1003,LINE-03,PROD-CAN-250,2026-10-28 12:00:00,5890,cans,Morning
+
