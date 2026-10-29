@@ -69,24 +69,41 @@ def inject_scenario(
 
 @router.post("/reset-demo-dataset")
 def reset_demo_dataset(db: Session = Depends(get_db)):
-    """
-    Restores the clean default demo dataset for hackathon judges.
-    """
+    from sqlalchemy import text
     from backend.app.models import (
         User, Factory, ProductionLine, Machine, Product, ProductionOrder,
         Sensor, SensorReading, ProductionCountRecord, BillOfMaterial,
         MaterialConsumptionRecord, ReconciliationResult, VarianceInvestigation,
-        Alert, MaintenanceWorkOrder, CameraSession, AuditLog
+        Alert, MaintenanceWorkOrder, CameraSession, AuditLog, WorkerFaultReport,
+        CorrectionProposal
     )
-    # Clear tables except users
-    for model in [
-        ProductionCountRecord, SensorReading, Alert, VarianceInvestigation,
-        MaintenanceWorkOrder, MaterialConsumptionRecord, ReconciliationResult,
-        CameraSession, Sensor, Machine, ProductionOrder, BillOfMaterial,
-        ProductionLine, Factory, User
-    ]:
-        db.query(model).delete()
-    db.commit()
+    try:
+        db.execute(text("PRAGMA foreign_keys = OFF;"))
+        for model in [
+            CorrectionProposal, WorkerFaultReport, AuditLog, CameraSession,
+            MaintenanceWorkOrder, Alert, VarianceInvestigation, ReconciliationResult,
+            MaterialConsumptionRecord, BillOfMaterial, ProductionCountRecord,
+            SensorReading, Sensor, ProductionOrder, Machine, Product,
+            ProductionLine, Factory, User
+        ]:
+            db.query(model).delete()
+        db.commit()
+        db.execute(text("PRAGMA foreign_keys = ON;"))
+        db.commit()
+    except Exception:
+        db.rollback()
+        for model in [
+            CorrectionProposal, WorkerFaultReport, AuditLog, CameraSession,
+            MaintenanceWorkOrder, Alert, VarianceInvestigation, ReconciliationResult,
+            MaterialConsumptionRecord, BillOfMaterial, ProductionCountRecord,
+            SensorReading, Sensor, ProductionOrder, Machine, Product,
+            ProductionLine, Factory, User
+        ]:
+            try:
+                db.query(model).delete()
+            except Exception:
+                pass
+        db.commit()
 
     from backend.app.seed_data import seed_database
     seed_database(db)
@@ -97,4 +114,3 @@ def reset_demo_dataset(db: Session = Depends(get_db)):
     db.commit()
 
     return {"status": "success", "message": "Demo dataset cleanly reseeded."}
-
