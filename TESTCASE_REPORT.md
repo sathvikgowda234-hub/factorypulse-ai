@@ -152,3 +152,4 @@ python backend/tests/verify_live.py
 npm run build
 ```
 *Expected output:* `✓ built in ~1.9s` (Generates compiled assets in `/dist`)
+
